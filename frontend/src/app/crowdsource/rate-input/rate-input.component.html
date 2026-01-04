@@ -1,0 +1,266 @@
+
+<section class="submit-rates">
+  <mat-card class="uw-card mat-elevation-z4">
+    <mat-card-header class="uw-card__header">
+      <div mat-card-avatar class="uw-card__avatar" aria-hidden="true">
+
+        <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
+          <path d="M12 2c-3.5 4.7-7 8.1-7 12.2A7 7 0 0 0 12 21a7 7 0 0 0 7-6.8C19 10.1 15.5 6.7 12 2z"
+                fill="currentColor"/>
+        </svg>
+      </div>
+
+      <mat-card-title class="uw-card__title">Submit Rate Information</mat-card-title>
+      <mat-card-subtitle class="uw-card__subtitle">
+        Help the UtilityWatch community: submit water &amp; sewer rates.
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content class="uw-card__content">
+      <p class="uw-card__lead">
+        Entering just one set of rates could help a neighbor, a nearby town, or an entire region better understand their costs.
+      </p>
+    </mat-card-content>
+  </mat-card>
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+    <div class="grid">
+
+      <!-- Town selector -->
+      <!-- Town selector -->
+      <div class="field">
+        <mat-checkbox
+          class="mat-box"
+          formControlName="useOtherTown"
+          (change)="onToggleOtherTown($event.checked)"
+        >
+          Town not listed? Use “Other”
+        </mat-checkbox>
+        <ng-container *ngIf="isChecked">
+          <mat-form-field class="w-full">
+            <mat-label>Other town name</mat-label>
+            <input
+
+              matInput
+              type="text"
+              formControlName="otherTownName"
+              placeholder="Your Town's Name"
+            />
+            <mat-hint>Enter at least 2 characters.</mat-hint>
+            <mat-error *ngIf="form.errors?.['otherTownRequired'] && (form.touched || form.dirty)">
+              Please enter the town name.
+            </mat-error>
+          </mat-form-field>
+        </ng-container>
+        <!-- Pick from list -->
+        <ng-container *ngIf="!isChecked">
+          <ng-container *ngIf="allTowns$ | async as towns">
+            <mat-form-field class="w-full">
+              <mat-label>Town</mat-label>
+              <input
+                matInput
+                type="text"
+                [formControl]="townCtrl"
+                [matAutocomplete]="auto"
+                placeholder="Start typing a town name"
+                autocomplete="off"
+                (input)="syncTypedTownToId(towns)"
+                (blur)="syncTypedTownToId(towns)"
+                aria-autocomplete="list"
+              />
+
+              <mat-autocomplete
+                #auto="matAutocomplete"
+                class="uw-auto-panel"
+                autoActiveFirstOption
+                (optionSelected)="onTownPicked($event, towns)"
+              >
+                <mat-option  style="background-color: white"
+                             *ngFor="let t of (filteredTowns$ | async) || []"
+                             [value]="t.name"
+                             class="option-highlight">
+                  {{ t.name }}
+                </mat-option>
+              </mat-autocomplete>
+
+
+              <mat-hint>Case-insensitive search.</mat-hint>
+              <mat-error *ngIf="form.errors?.['townFromListRequired'] && (form.touched || form.dirty)">
+                Please select a town from the list.
+              </mat-error>
+            </mat-form-field>
+          </ng-container>
+        </ng-container>
+
+        <!-- Other town -->
+
+      </div>
+
+      <!-- Effective date -->
+      <div class="field">
+        <label for="effectiveDate">Effective date</label>
+        <input id="effectiveDate" type="date" formControlName="effectiveDate" />
+      </div>
+
+      <!-- Source type -->
+      <div class="field">
+        <label for="sourceType">Source type</label>
+        <select id="sourceType" formControlName="sourceType">
+          <option value="BILL">Bill</option>
+          <option value="WEBSITE">Website</option>
+          <option value="PHONE">Phone</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </div>
+
+      <!-- Source URL -->
+      <div class="field">
+        <label for="sourceUrl">Source URL</label>
+        <input
+          id="sourceUrl"
+          type="url"
+          formControlName="sourceUrl"
+          placeholder="https://example.gov/rates"
+          inputmode="url"
+        />
+        <small class="error" *ngIf="form.get('sourceUrl')?.errors?.['url']">
+          Must start with http(s)://
+        </small>
+      </div>
+    </div>
+
+    <!-- WATER -->
+    <section class="section">
+      <small style="margin-bottom: .5rem;  color: #1b1e1b">*If rates are calculated in different units than "Gallons", e.g. CCF, please list unit type in the Note Section at the bottom of this form.  </small>
+<h2 style="font-size: 3rem; --text-color: var(--ebony); ">Water</h2>
+
+
+
+
+      <div class="tiers">
+
+          <div class="grid">
+          <div class="field" [formGroup]="form.controls.water">
+            <label for="waterBase">Water base charge</label>
+            <input id="waterBase" type="number" formControlName="base" inputmode="decimal" step="0.01" min="0" />
+            <small class="hint">If the water rate is fixed, no further information on water rate is required.</small>
+          </div> </div>
+        <div class="tiers-head">
+          <h3>Water rate by consumption</h3>
+          <button type="button" class="btn" (click)="addWaterTier()">Add tier</button>
+          <div class="hint" style="background:#fff; border:1px solid #e7ece8; border-radius:.5rem; padding:.75rem; margin-top:.5rem;">
+            <strong>Example 1</strong><br>
+            Tier 1: $2/KGal - Does not vary
+          </div>
+          <div class="hint" style="background:#fff; border:1px solid #e7ece8; border-radius:.5rem; padding:.75rem; margin-top:.5rem;">
+            <strong>Example 2</strong><br>
+            Tier 1: $2/KGal up to 10,000 gal<br>
+            Tier 2: $3/KGal with no upper limit
+          </div>
+        </div>
+
+        <div class="tier-row" *ngFor="let t of waterTiers.controls; let i = index" [formGroup]="t">
+          <div class="field">
+            <label>Up to Gallons</label>
+            <input type="number" formControlName="upTo" inputmode="numeric" min="0" />
+            <small class="hint">Leave blank for “no upper limit”.</small>
+          </div>
+
+          <div class="field">
+            <label>Rate per unit</label>
+            <input type="number" formControlName="rate" inputmode="decimal" step="0.01" min="0" />
+          </div>
+
+          <div class="row-actions">
+            <button
+              type="button"
+              class="btn danger"
+              (click)="removeWaterTier(i)"
+              *ngIf="waterTiers.length > 1"
+            >
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEWER -->
+    <section class="section">
+      <h2 style="font-size: 3rem; --text-color: var(--ebony); ">Sewer</h2>
+
+
+      <div class="tiers">
+        <div class="grid">
+          <div class="field" [formGroup]="form.controls.sewer">
+            <label for="sewerBase">Sewer base charge</label>
+            <input id="sewerBase" type="number" formControlName="base" inputmode="decimal" step="0.01" min="0" />
+            <small class="hint">If the sewer rate is fixed, no further information on sewer rate is required.</small>
+          </div>
+        </div>
+        <div class="tiers-head">
+          <h3>Sewer rate by consumption</h3>
+          <button type="button" class="btn" (click)="addSewerTier()">Add tier</button>
+          <div class="hint" style="background:#fff; border:1px solid #e7ece8; border-radius:.5rem; padding:.75rem; margin-top:.5rem;">
+            <strong>Example 1</strong><br>
+            Tier 1: $2/KGal - Does not vary
+          </div>
+          <div class="hint" style="background:#fff; border:1px solid #e7ece8; border-radius:.5rem; padding:.75rem; margin-top:.5rem;">
+            <strong>Example 2</strong><br>
+            Tier 1: $2/KGal up to 10,000 gal<br>
+            Tier 2: $3/KGal with no upper limit
+          </div>
+        </div>
+
+        <div class="tier-row" *ngFor="let t of sewerTiers.controls; let i = index" [formGroup]="t">
+          <div class="field">
+            <label>Up to Gallons</label>
+            <input type="number" formControlName="upTo" inputmode="numeric" min="0" />
+            <small class="hint">Leave blank for “no upper limit”.</small>
+          </div>
+
+          <div class="field">
+            <label>Rate per unit</label>
+            <input type="number" formControlName="rate" inputmode="decimal" step="0.01" min="0" />
+          </div>
+
+          <div class="row-actions">
+            <button type="button" class="btn danger" (click)="removeSewerTier(i)">
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <div class="field">
+      <label for="notes">Notes<small style="font-weight:normal;"> *Optional</small></label>
+
+      <textarea
+        id="notes"
+        rows="3"
+        formControlName="notes"
+        placeholder="Please enter rate unit type, if not in Gallons, additional fees and/or notes on how these rates apply..."
+      ></textarea>
+    </div>
+
+
+    <div class="messages" aria-live="polite">
+      <p class="success" *ngIf="success">{{ success }}</p>
+      <p class="error" *ngIf="error">{{ error }}</p>
+    </div>
+
+
+    <div class="actions">
+      <button class="btn primary" type="submit" [disabled]="submitting || form.invalid">Submit rates</button>
+
+    </div>
+  </form>
+
+
+  <details class="preview">
+    <summary>Preview payload</summary>
+    <pre>{{ preview | json }}</pre>
+  </details>
+</section>

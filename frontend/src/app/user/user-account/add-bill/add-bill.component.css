@@ -1,0 +1,55 @@
+.shell { font-family: Calibri, sans-serif; padding: 1rem; margin: 1rem; }
+.grid.two { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1rem; }
+.field { display: flex; flex-direction: column; gap: .25rem;margin: 1rem}
+.field.checkbox { justify-content: end; }
+.tiers-head { display: flex; justify-content: flex-end; margin-bottom: .5rem; }
+.tier-row { display: grid; grid-template-columns: 2fr 1fr auto; gap: .5rem; align-items: end; margin: 3rem; }
+
+
+.success { color: #2e7d32; }
+.error { color: #d32f2f; }
+.cta-button-add {
+  background-color: #1b1e1b;
+  color: #fff;
+  border: none;
+  padding: .6rem 1.3rem;
+  font-size: .9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.25s ease-in-out;
+  box-shadow: 0 3px 6px rgba(84, 94, 86, 0.25);
+}
+.cta-button-remove {
+  background-color: #c65a6c;
+  color: #fff;
+  border: none;
+  padding: .6rem 1.3rem;
+  font-size: .9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.25s ease-in-out;
+  box-shadow: 0 3px 6px rgba(84, 94, 86, 0.25);
+}
+.cta-button-submit {
+  background-color: #000000;
+  color: #fff;
+  border: none;
+  padding: 1rem 2rem;
+  font-size: 1.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.25s ease-in-out;
+  box-shadow: 0 3px 6px rgba(84, 94, 86, 0.25);
+}
+.cta-button-cancel {
+  background-color: #ab2f2f;
+  color: #fff;
+  border: none;
+  padding: 1rem 2rem;
+  font-size: 1.2rem;
+  border-radius: 8px;
+  margin-left: 1rem;
+  cursor: pointer;
+  transition: all 0.25s ease-in-out;
+  box-shadow: 0 3px 6px rgba(84, 94, 86, 0.25);
+}

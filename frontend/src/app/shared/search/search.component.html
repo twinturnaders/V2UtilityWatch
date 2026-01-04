@@ -1,0 +1,101 @@
+
+<mat-card class="uw-card mat-elevation-z4">
+  <mat-card-header class="uw-card__header">
+    <div mat-card-avatar class="uw-card__avatar" aria-hidden="true">
+
+      <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
+        <path d="M12 2c-3.5 4.7-7 8.1-7 12.2A7 7 0 0 0 12 21a7 7 0 0 0 7-6.8C19 10.1 15.5 6.7 12 2z"
+              fill="currentColor"/>
+      </svg>
+    </div>
+
+    <mat-card-title class="uw-card__title">Compare Rates From Neighboring Communities</mat-card-title>
+    <mat-card-subtitle class="uw-card__subtitle">
+      How do your utility costs compare to people in neighboring cities and towns?
+    </mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content class="uw-card__content">
+    <p class="uw-card__lead">
+    Fill out the form to find out! Hint: For more meaningful results, update the "Gallons of Water Used" to reflect your most recent month's usage.
+    </p>
+  </mat-card-content>
+</mat-card>
+<div class="search-container">
+  <form class="search-form" (ngSubmit)="onSearch()" [formGroup]="searchForm" aria-label="Municipality search form">
+    <div class="field">
+      <label for="zip">ZIP Code</label>
+      <input id="zip" formControlName="zip" type="text" inputmode="numeric" maxlength="5" placeholder="59801" />
+      <div class="hint">Enter a 5-digit ZIP.</div>
+      <div class="error" *ngIf="zipCtrl?.touched && zipCtrl?.invalid">Valid 5-digit ZIP required.</div>
+    </div>
+
+
+    <div class="field">
+      <label for="radius">Radius</label>
+      <select id="radius" formControlName="radius">
+        <option *ngFor="let r of radiusOptions" [value]="r">{{ r }} miles</option>
+      </select>
+    </div>
+
+
+    <div class="field">
+      <label for="gallonsUsed">Gallons of Water Used</label>
+      <input id="gallonsUsed" formControlName="gallonsUsed" type="text" inputmode="numeric" maxlength="7" placeholder="5000" />
+      <div class="hint">Enter Water Usage Amount</div>
+    </div>
+
+
+    <button class="cta-button" type="submit" [disabled]="searchForm.invalid || loading">
+      {{ loading ? 'Searching…' : 'Search' }}
+    </button>
+  </form>
+
+
+  <div *ngIf="error" class="error-banner">{{ error }}</div>
+  <div class="results">
+    <div *ngIf="!results.length && !loading && !error" class="muted">
+      No results yet. Try a search.
+    </div>
+
+    <table *ngIf="results.length">
+
+
+      <thead>
+      <tr>
+        <th>Municipality</th>
+        <th>Est. Water</th>
+        <th>Est. Sewer</th>
+        <th>Est. Total</th>
+        <th>Confidence</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let m of results; trackBy: trackById">
+        <td>{{ m.name }}</td>
+        <td>{{ m.estimatedWaterCharge !== null && m.estimatedWaterCharge !== undefined ? (m.estimatedWaterCharge | currency) : '—' }}</td>
+        <td>{{ m.estimatedSewerCharge !== null && m.estimatedSewerCharge !== undefined ? (m.estimatedSewerCharge | currency) : '—' }}</td>
+        <td>{{ m.estTotal !== null && m.estTotal !== undefined ? (m.estTotal | currency) : '—' }}</td>
+        <td>
+
+        <app-star-rating [value]="m.confidenceRating ?? 0"></app-star-rating>
+
+        </td>
+
+      </tr>
+      </tbody>
+
+    </table>
+    <section class="confidence">
+      <h2>Understanding the Confidence Rating</h2>
+      <p>Each municipality is given a <strong>confidence rating</strong> from 1 to 5 stars:</p>
+      <ul class="star-explanation">
+        <li><strong class = "star">★</strong>– Based on state-level (DNRC) or outdated data    </li>
+        <li>  <strong class = "star">★★</strong>  – Inferred or partial public info</li>
+        <li><strong class = "star">★★★</strong>  – One user-submitted bill</li>
+        <li><strong class = "star">★★★★</strong> – Two or more consistent submissions</li>
+        <li><strong class = "star">★★★★★</strong> – Verified by admin with ordinance or full review</li>
+      </ul>
+    </section>
+  </div>
+</div>

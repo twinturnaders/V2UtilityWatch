@@ -1,0 +1,10 @@
+services:
+  postgres:
+    image: 'postgres:latest'
+    environment:
+      - 'POSTGRES_DB=capstone'
+      - 'POSTGRES_PASSWORD=cappass'
+      - 'POSTGRES_USER=capuser'
+
+    ports:
+      - '8080'

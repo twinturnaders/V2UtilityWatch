@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CIAidSettingsState">
+    <option name="defaultGitlabCIYamlPath" value=".gitlab-ci.yml" />
+    <option name="yamlToUserMarkings">
+      <map>
+        <entry key="$PROJECT_DIR$/.github/workflows/deploy.yml" value="false" />
+        <entry key="$PROJECT_DIR$/.github/workflows/main.yml" value="false" />
+      </map>
+    </option>
+  </component>
+</project>
